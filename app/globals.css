@@ -1,0 +1,38 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-ink: #1a1a1a;
+  /* text, borders, filled buttons */
+  --color-paper: #ffffff;
+  /* page background */
+  --color-muted: #4a4a4a;
+  /* secondary text, captions */
+  --color-surface: #e4e4e4;
+  /* image/video placeholders, badge background */
+  --color-divider: #d4d4d4;
+  /* quiet rules, menu dividers */
+  --color-accent: #b3401f;
+  /* TODO: temporary accent, replace with one color from Pranav's artwork. Must keep 4.5:1 on paper. */
+
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+
+  --radius-card: 8px;
+  /* cards, inputs, timeline boxes */
+  --radius-button: 22px;
+  /* buttons */
+  --radius-chip: 20px;
+  /* chips */
+}
+
+body {
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-ink);
+  outline-offset: 2px;
+}
