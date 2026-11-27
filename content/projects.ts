@@ -110,4 +110,3 @@ export const projects: Project[] = [...rawProjects].sort(
 export function getProject(slug: string): Project | undefined {
   return projects.find((project) => project.slug === slug);
 }
-

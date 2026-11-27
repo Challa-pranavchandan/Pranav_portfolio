@@ -12,4 +12,3 @@ export function Placeholder({ label, className = "" }: PlaceholderProps) {
     </div>
   );
 }
-
