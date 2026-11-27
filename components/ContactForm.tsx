@@ -302,4 +302,3 @@ export function ContactForm({ fallbackEmail }: ContactFormProps) {
     </form>
   );
 }
-

@@ -15,9 +15,28 @@ export const metadata: Metadata = {
 
 export default function HomePage() {
   const featuredProjects = projects.slice(0, 3);
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+  const sameAs = [
+    profile.links.linkedin,
+    profile.links.github,
+    profile.links.twitter,
+  ].filter((url): url is string => Boolean(url && url !== "#"));
+
+  const personJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    name: profile.name,
+    url: siteUrl,
+    jobTitle: profile.roles[0],
+    ...(sameAs.length > 0 ? { sameAs } : {}),
+  };
 
   return (
     <div className="mx-auto max-w-[1100px] px-5 py-12 md:px-12 md:py-16">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
+      />
       <section className="flex flex-col gap-8 md:flex-row md:items-start md:justify-between md:gap-12">
         <div className="flex-1">
           <h1 className="text-[44px] leading-[1.1] font-bold md:text-[64px]">
