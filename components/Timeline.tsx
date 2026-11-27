@@ -50,3 +50,4 @@ export function Timeline({ entries }: TimelineProps) {
     </ol>
   );
 }
+

@@ -7,6 +7,7 @@ export type Profile = {
   education: { title: string; place: string; year: string }[];
   experience: { title: string; place: string; note: string }[];
   skills: { group: string; items: string[] }[];
+  featuredStack: string[];
   links: { email: string; linkedin: string; twitter?: string; github?: string };
   linkedinCard: { headline: string; photo?: string };
 };
@@ -52,6 +53,14 @@ export const profile: Profile = {
     { group: "Backend", items: ["Node.js", "Express.js", "FastAPI"] },
     { group: "Data", items: ["PostgreSQL", "MongoDB", "Supabase"] },
     { group: "Tools", items: ["Docker", "Python"] },
+  ],
+  featuredStack: [
+    "React",
+    "Node.js",
+    "FastAPI",
+    "PostgreSQL",
+    "Docker",
+    "Supabase",
   ],
   links: {
     // TODO: real URLs and email

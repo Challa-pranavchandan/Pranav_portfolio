@@ -51,3 +51,4 @@ export function LinkedInCard({
     </a>
   );
 }
+
