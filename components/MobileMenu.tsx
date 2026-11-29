@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef } from "react";
+import { type RefObject, useEffect, useRef } from "react";
 import { CloseIcon } from "@/components/icons";
 
-type NavItem = {
+export type MobileNavItem = {
+  id: string;
   href: string;
   label: string;
 };
@@ -12,22 +13,21 @@ type NavItem = {
 type MobileMenuProps = {
   isOpen: boolean;
   onClose: () => void;
-  pathname: string;
-  links: NavItem[];
-  resumeHref: string;
-  brandInitial: string;
-  triggerRef: React.RefObject<HTMLButtonElement | null>;
+  activeId: string;
+  links: MobileNavItem[];
+  initials: string;
+  triggerRef: RefObject<HTMLButtonElement | null>;
 };
 
 export function MobileMenu({
   isOpen,
   onClose,
-  pathname,
+  activeId,
   links,
-  resumeHref,
-  brandInitial,
+  initials,
   triggerRef,
 }: MobileMenuProps) {
+  const panelRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const wasOpenRef = useRef(false);
 
@@ -40,6 +40,25 @@ export function MobileMenu({
       const handleKeyDown = (event: KeyboardEvent) => {
         if (event.key === "Escape") {
           onClose();
+          return;
+        }
+
+        if (event.key === "Tab" && panelRef.current) {
+          const focusables = panelRef.current.querySelectorAll<HTMLElement>(
+            'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
+          );
+          if (focusables.length === 0) return;
+
+          const first = focusables[0];
+          const last = focusables[focusables.length - 1];
+
+          if (event.shiftKey && document.activeElement === first) {
+            event.preventDefault();
+            last.focus();
+          } else if (!event.shiftKey && document.activeElement === last) {
+            event.preventDefault();
+            first.focus();
+          }
         }
       };
 
@@ -60,74 +79,82 @@ export function MobileMenu({
 
   return (
     <div
+      ref={panelRef}
       id="mobile-menu"
       role="dialog"
       aria-modal="true"
       aria-label="Navigation menu"
-      className="fixed inset-0 z-50 flex flex-col bg-paper md:hidden"
+      className="fixed inset-0 z-50 flex flex-col bg-paper lg:hidden"
     >
-      <div className="border-b-2 border-ink">
-        <div className="mx-auto flex max-w-[1100px] items-center justify-between px-5 py-4">
+      <div className="border-b border-card-line bg-hero-bg/85 backdrop-blur-md">
+        <div className="mx-auto flex h-[var(--header-h)] w-full max-w-[1200px] items-center justify-between px-6">
           <Link
             href="/"
             onClick={onClose}
             aria-label="Home"
-            className="inline-flex h-11 w-11 items-center justify-center rounded-full border-2 border-ink text-lg font-bold text-ink hover:border-accent hover:text-accent"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-hero-ink font-[family-name:var(--font-hero)] text-[14px] font-semibold tracking-wide text-paper"
           >
-            {brandInitial}
+            {initials}
           </Link>
+
           <button
             ref={closeButtonRef}
             type="button"
             onClick={onClose}
             aria-label="Close menu"
-            className="inline-flex h-11 w-11 items-center justify-center text-ink hover:text-accent"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-card-line bg-paper text-nav-ink transition-colors duration-150 hover:border-chip-border-hover hover:text-nav-ink-hover"
           >
-            <CloseIcon />
+            <CloseIcon className="h-5 w-5" />
           </button>
         </div>
       </div>
 
       <nav
         aria-label="Mobile"
-        className="mx-auto flex w-full max-w-[1100px] flex-1 flex-col px-5 py-4"
+        className="mx-auto flex w-full max-w-[1200px] flex-1 flex-col justify-between overflow-y-auto px-6 py-8"
       >
-        <ul className="flex flex-col">
+        <ul className="flex flex-col gap-2">
           {links.map((item) => {
-            const isActive =
-              item.href === "/"
-                ? pathname === "/"
-                : pathname === item.href ||
-                  pathname.startsWith(`${item.href}/`);
+            const isActive = item.id === activeId;
             return (
-              <li key={item.href} className="border-b-2 border-divider">
+              <li key={item.id}>
                 <Link
                   href={item.href}
                   onClick={onClose}
-                  aria-current={isActive ? "page" : undefined}
-                  className={`flex min-h-16 items-center text-lg font-semibold text-ink hover:text-accent ${
+                  aria-current={isActive ? "location" : undefined}
+                  className={`flex min-h-12 items-center gap-3 rounded-xl px-3 py-2 font-[family-name:var(--font-hero)] text-[32px] leading-tight font-light transition-colors duration-150 ${
                     isActive
-                      ? "underline decoration-[3px] underline-offset-8"
-                      : ""
+                      ? "bg-hero-pill font-normal text-nav-ink-hover"
+                      : "text-hero-ink hover:bg-[#EEF1F5]"
                   }`}
                 >
-                  {item.label}
+                  <span>{item.label}</span>
+                  {isActive ? (
+                    <span
+                      aria-hidden="true"
+                      className="h-1.5 w-1.5 rounded-full bg-hero-ink"
+                    />
+                  ) : null}
                 </Link>
               </li>
             );
           })}
         </ul>
 
-        <div className="mt-6">
-          <a
-            href={resumeHref}
-            target="_blank"
-            rel="noopener noreferrer"
+        <div className="pt-8">
+          <Link
+            href="/#contact"
             onClick={onClose}
-            className="inline-flex h-11 w-full items-center justify-center rounded-[var(--radius-button)] border-2 border-ink bg-paper px-6 text-base font-semibold text-ink hover:border-accent hover:text-accent"
+            className="group inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-hero-ink px-5 py-3 font-[family-name:var(--font-hero)] text-[16px] font-medium text-paper transition-colors duration-150 hover:bg-nav-ink-hover"
           >
-            Resume
-          </a>
+            <span>Let&apos;s talk</span>
+            <span
+              aria-hidden="true"
+              className="motion-safe:transition-transform motion-safe:duration-150 motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5"
+            >
+              ↗
+            </span>
+          </Link>
         </div>
       </nav>
     </div>

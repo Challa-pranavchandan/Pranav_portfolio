@@ -1,96 +1,304 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useCallback, useRef, useState } from "react";
-import { MenuIcon } from "@/components/icons";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { MenuIcon, SearchIcon } from "@/components/icons";
 import { MobileMenu } from "@/components/MobileMenu";
+import type { SearchResultItem } from "@/components/SearchDialog";
 
-type NavProps = {
-  brandInitial: string;
+const SearchDialog = dynamic(
+  () => import("@/components/SearchDialog").then((m) => m.SearchDialog),
+  { ssr: false },
+);
+
+export type NavSectionItem = {
+  id: string;
+  href: string;
+  label: string;
 };
 
-const NAV_LINKS = [
-  { href: "/about", label: "About" },
-  { href: "/projects", label: "Projects" },
-  { href: "/contact", label: "Contact" },
-];
+type NavProps = {
+  name: string;
+  primaryRole: string;
+  sections: NavSectionItem[];
+  projects: { slug: string; title: string }[];
+};
 
-const MOBILE_LINKS = [{ href: "/", label: "Home" }, ...NAV_LINKS];
+function getInitials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return "";
+  if (parts.length === 1) return parts[0].charAt(0).toUpperCase();
+  return (parts[0].charAt(0) + parts[1].charAt(0)).toUpperCase();
+}
 
-const RESUME_HREF = "/resume.pdf";
-
-export function Nav({ brandInitial }: NavProps) {
+export function Nav({ name, primaryRole, sections, projects }: NavProps) {
   const pathname = usePathname();
+  const [scrolled, setScrolled] = useState(false);
+  const [scrollSpyId, setScrollSpyId] = useState<string>(
+    sections[0]?.id ?? "about",
+  );
   const [menuOpen, setMenuOpen] = useState(false);
-  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [hasOpenedSearch, setHasOpenedSearch] = useState(false);
+  const [pillRect, setPillRect] = useState<{ left: number; width: number }>({
+    left: 0,
+    width: 0,
+  });
 
-  const handleClose = useCallback(() => {
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const searchButtonRef = useRef<HTMLButtonElement>(null);
+  const pillRef = useRef<HTMLDivElement>(null);
+  const linkRefs = useRef<Record<string, HTMLAnchorElement | null>>({});
+
+  const initials = useMemo(() => getInitials(name), [name]);
+
+  const activeId = useMemo(() => {
+    if (pathname === "/") return scrollSpyId;
+    if (pathname === "/about" || pathname.startsWith("/about/")) {
+      return "about";
+    }
+    if (pathname === "/projects" || pathname.startsWith("/projects/")) {
+      return "work";
+    }
+    return "";
+  }, [pathname, scrollSpyId]);
+
+  const searchItems: SearchResultItem[] = useMemo(() => {
+    const sectionItems: SearchResultItem[] = sections.map((section) => ({
+      id: `section-${section.id}`,
+      label: section.label,
+      href: section.href,
+      category: "Section",
+    }));
+    const projectItems: SearchResultItem[] = projects.map((project) => ({
+      id: `project-${project.slug}`,
+      label: project.title,
+      href: `/projects/${project.slug}`,
+      category: "Project",
+    }));
+    return [...sectionItems, ...projectItems];
+  }, [sections, projects]);
+
+  const openSearch = useCallback(() => {
+    setHasOpenedSearch(true);
+    setSearchOpen(true);
+  }, []);
+
+  const closeSearch = useCallback(() => {
+    setSearchOpen(false);
+  }, []);
+
+  const closeMenu = useCallback(() => {
     setMenuOpen(false);
   }, []);
 
+  useEffect(() => {
+    const updateScrolled = () => {
+      setScrolled(window.scrollY > 8);
+    };
+    updateScrolled();
+    window.addEventListener("scroll", updateScrolled, { passive: true });
+    return () => window.removeEventListener("scroll", updateScrolled);
+  }, []);
+
+  useEffect(() => {
+    if (pathname !== "/") return;
+
+    const elements = sections
+      .map((s) => document.getElementById(s.id))
+      .filter((el): el is HTMLElement => el !== null);
+
+    if (elements.length === 0) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+
+        if (visible.length > 0 && visible[0].target.id) {
+          setScrollSpyId(visible[0].target.id);
+        }
+      },
+      { rootMargin: "-45% 0px -50% 0px" },
+    );
+
+    for (const el of elements) {
+      observer.observe(el);
+    }
+
+    return () => observer.disconnect();
+  }, [pathname, sections]);
+
+  useEffect(() => {
+    const measure = () => {
+      const activeEl = activeId ? linkRefs.current[activeId] : null;
+      if (!activeEl) {
+        setPillRect({ left: 0, width: 0 });
+        return;
+      }
+      setPillRect({
+        left: activeEl.offsetLeft,
+        width: activeEl.offsetWidth,
+      });
+    };
+
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [activeId, sections]);
+
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      const isTyping =
+        target instanceof HTMLInputElement ||
+        target instanceof HTMLTextAreaElement ||
+        target instanceof HTMLSelectElement ||
+        Boolean(target?.isContentEditable);
+
+      if (isTyping) return;
+
+      const isSlash = event.key === "/" && !event.metaKey && !event.ctrlKey;
+      const isCmdK =
+        (event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k";
+
+      if (isSlash || isCmdK) {
+        event.preventDefault();
+        openSearch();
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [openSearch]);
+
   return (
-    <header className="border-b-2 border-ink bg-paper">
-      <div className="mx-auto flex max-w-[1100px] items-center justify-between px-5 py-4 md:px-12">
+    <header
+      data-scrolled={scrolled ? "true" : "false"}
+      className="sticky top-0 z-50 h-[var(--header-h)] border-b border-transparent bg-hero-bg/85 backdrop-blur-md transition-colors duration-150 data-[scrolled=true]:border-card-line"
+    >
+      <div className="mx-auto flex h-full max-w-[1200px] items-center justify-between gap-4 px-6 lg:px-8">
         <Link
           href="/"
-          aria-label="Home"
-          className="inline-flex h-11 w-11 items-center justify-center rounded-full border-2 border-ink text-lg font-bold text-ink hover:border-accent hover:text-accent"
+          aria-label={`${name} — Home`}
+          className="inline-flex shrink-0 items-center gap-3 rounded-xl"
         >
-          {brandInitial}
+          <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-hero-ink font-[family-name:var(--font-hero)] text-[14px] font-semibold tracking-wide text-paper">
+            {initials}
+          </span>
+          <span className="hidden sm:flex sm:flex-col">
+            <span className="font-[family-name:var(--font-hero)] text-[14px] leading-tight font-medium text-hero-ink">
+              {name}
+            </span>
+            {primaryRole ? (
+              <span className="font-mono text-[11px] leading-tight text-[#777777]">
+                {primaryRole}
+              </span>
+            ) : null}
+          </span>
         </Link>
 
-        <nav aria-label="Primary" className="hidden items-center gap-6 md:flex">
-          {NAV_LINKS.map((item) => {
-            const isActive =
-              pathname === item.href || pathname.startsWith(`${item.href}/`);
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                aria-current={isActive ? "page" : undefined}
-                className={`inline-flex min-h-11 items-center text-base font-semibold text-ink hover:text-accent ${
-                  isActive
-                    ? "underline decoration-[3px] underline-offset-8"
-                    : ""
-                }`}
-              >
-                {item.label}
-              </Link>
-            );
-          })}
-          <a
-            href={RESUME_HREF}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex h-11 items-center justify-center rounded-[var(--radius-button)] border-2 border-ink bg-paper px-6 text-base font-semibold text-ink hover:border-accent hover:text-accent"
+        <nav aria-label="Primary" className="hidden lg:block">
+          <div
+            ref={pillRef}
+            className="relative flex items-center gap-1 rounded-2xl border border-card-line bg-paper/70 p-1.5 shadow-sm"
           >
-            Resume
-          </a>
+            <span
+              aria-hidden="true"
+              style={{
+                width: `${pillRect.width}px`,
+                transform: `translateX(${pillRect.left}px)`,
+                opacity: pillRect.width > 0 ? 1 : 0,
+              }}
+              className="pointer-events-none absolute top-1.5 bottom-1.5 left-0 rounded-xl bg-hero-pill motion-safe:transition-[transform,width] motion-safe:duration-250 motion-safe:ease-out"
+            />
+            {sections.map((item) => {
+              const isActive = item.id === activeId;
+              return (
+                <Link
+                  key={item.id}
+                  ref={(el) => {
+                    linkRefs.current[item.id] = el;
+                  }}
+                  href={item.href}
+                  aria-current={isActive ? "location" : undefined}
+                  className={`relative z-10 inline-flex flex-col items-center justify-center rounded-xl px-3 py-2 font-[family-name:var(--font-hero)] text-[13px] transition-colors duration-150 min-[1100px]:px-4 min-[1100px]:text-[14px] ${
+                    isActive
+                      ? `font-medium text-nav-ink-hover ${pillRect.width === 0 ? "bg-hero-pill" : ""}`
+                      : "font-normal text-nav-ink hover:bg-[#EEF1F5] hover:text-nav-ink-hover"
+                  }`}
+                >
+                  <span>{item.label}</span>
+                  <span
+                    aria-hidden="true"
+                    className={`mt-0.5 h-1 w-1 rounded-full ${
+                      isActive ? "bg-hero-ink" : "bg-transparent"
+                    }`}
+                  />
+                </Link>
+              );
+            })}
+          </div>
         </nav>
 
-        <button
-          ref={menuButtonRef}
-          type="button"
-          onClick={() => setMenuOpen(true)}
-          aria-label="Open menu"
-          aria-expanded={menuOpen}
-          aria-controls="mobile-menu"
-          className="inline-flex h-11 w-11 items-center justify-center text-ink hover:text-accent md:hidden"
-        >
-          <MenuIcon />
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            ref={searchButtonRef}
+            type="button"
+            onClick={openSearch}
+            aria-label="Search"
+            className="hidden h-10 w-10 cursor-pointer items-center justify-center rounded-xl border border-card-line bg-paper text-nav-ink transition-colors duration-150 hover:border-chip-border-hover hover:text-nav-ink-hover sm:inline-flex"
+          >
+            <SearchIcon className="h-4 w-4" />
+          </button>
+
+          <Link
+            href="/#contact"
+            className="group inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-hero-ink px-3.5 py-2 font-[family-name:var(--font-hero)] text-[13px] font-medium whitespace-nowrap text-paper transition-colors duration-150 hover:bg-nav-ink-hover sm:px-5 sm:py-2.5 sm:text-[14px]"
+          >
+            <span>Let&apos;s talk</span>
+            <span
+              aria-hidden="true"
+              className="motion-safe:transition-transform motion-safe:duration-150 motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5"
+            >
+              ↗
+            </span>
+          </Link>
+
+          <button
+            ref={menuButtonRef}
+            type="button"
+            onClick={() => setMenuOpen(true)}
+            aria-label="Open menu"
+            aria-expanded={menuOpen}
+            aria-controls="mobile-menu"
+            className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl border border-card-line bg-paper text-nav-ink transition-colors duration-150 hover:border-chip-border-hover hover:text-nav-ink-hover lg:hidden"
+          >
+            <MenuIcon className="h-5 w-5" />
+          </button>
+        </div>
       </div>
 
       <MobileMenu
         isOpen={menuOpen}
-        onClose={handleClose}
-        pathname={pathname}
-        links={MOBILE_LINKS}
-        resumeHref={RESUME_HREF}
-        brandInitial={brandInitial}
+        onClose={closeMenu}
+        activeId={activeId}
+        links={sections}
+        initials={initials}
         triggerRef={menuButtonRef}
       />
+
+      {hasOpenedSearch ? (
+        <SearchDialog
+          isOpen={searchOpen}
+          onClose={closeSearch}
+          items={searchItems}
+          triggerRef={searchButtonRef}
+        />
+      ) : null}
     </header>
   );
 }
