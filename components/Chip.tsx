@@ -14,12 +14,12 @@ export function Chip({
   className = "",
 }: ChipProps) {
   const baseClasses =
-    "inline-flex items-center rounded-[var(--radius-chip)] border-2 border-ink px-3 py-1 text-[14px] font-medium";
+    "inline-flex items-center rounded-full px-3 py-1 text-[13px] font-medium";
 
   if (onClick !== undefined || pressed !== undefined) {
     const stateClasses = pressed
-      ? "bg-ink text-paper"
-      : "bg-paper text-ink hover:border-accent hover:text-accent";
+      ? "bg-hero-ink text-paper"
+      : "bg-hero-pill text-hero-ink transition-opacity hover:opacity-80";
 
     return (
       <button
@@ -34,7 +34,9 @@ export function Chip({
   }
 
   return (
-    <span className={`${baseClasses} bg-paper text-ink ${className}`.trim()}>
+    <span
+      className={`${baseClasses} bg-hero-pill text-hero-ink ${className}`.trim()}
+    >
       {children}
     </span>
   );
