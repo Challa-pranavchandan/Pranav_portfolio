@@ -20,9 +20,17 @@ export function ProjectDeck({ projects }: ProjectDeckProps) {
       <div className="mx-auto max-w-[1200px] px-6 lg:px-8">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="font-[family-name:var(--font-hero)] text-[13px] font-medium tracking-[0.2em] text-label-muted uppercase">
-              SELECTED WORK
-            </p>
+            <div className="flex items-center gap-3">
+              <span
+                aria-hidden="true"
+                className="inline-flex h-6 w-6 items-center justify-center rounded-md bg-hero-ink font-mono text-[11px] font-medium text-paper"
+              >
+                02
+              </span>
+              <span className="font-[family-name:var(--font-hero)] text-[13px] font-medium tracking-[0.2em] text-label-muted uppercase">
+                SELECTED WORK
+              </span>
+            </div>
             <h2
               id="featured-projects-heading"
               className="mt-2 font-[family-name:var(--font-hero)] text-[clamp(2.25rem,5vw,3.5rem)] leading-[1.1] font-light text-hero-ink"

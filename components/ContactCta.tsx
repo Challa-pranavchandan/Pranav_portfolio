@@ -135,7 +135,7 @@ export function ContactCta({
           className="contact-reveal flex items-center justify-center gap-3"
         >
           <span className="inline-flex h-6 w-6 items-center justify-center rounded-md bg-hero-ink font-mono text-[11px] font-medium text-paper">
-            04
+            07
           </span>
           <span className="font-[family-name:var(--font-hero)] text-[13px] font-medium tracking-[0.2em] text-label-muted uppercase">
             CONTACT

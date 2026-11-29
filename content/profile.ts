@@ -9,13 +9,62 @@ export type Profile = {
   contactHeadlineEmphasis?: string;
   contactBlurb?: string;
   introVideo?: { src: string; poster: string };
-  education: { title: string; place: string; year: string }[];
-  experience: { title: string; place: string; note: string }[];
+  education: EducationEntry[];
+  experience: ExperienceEntry[];
   skills: { group: string; items: string[] }[];
   featuredStack: string[];
-  openFor?: { label: string; note?: string }[];
-  links: { email: string; linkedin: string; twitter?: string; github?: string };
+  openForHeadline?: string;
+  openForIntro?: string;
+  openFor?: OpenForService[];
+  location?: string;
+  availability?: string;
+  availableForWork?: boolean;
+  links: {
+    email: string;
+    linkedin: string;
+    twitter?: string;
+    github?: string;
+    leetcode?: string | { url: string; handle?: string };
+  };
   linkedinCard: { headline: string; photo?: string };
+};
+
+export type EducationEntry = {
+  level?: string;
+  title: string;
+  institution?: string;
+  place: string;
+  year: string;
+  location?: string;
+  start?: string;
+  end?: string;
+  score?: number;
+  scoreMax?: number;
+  scoreUnit?: string;
+  icon?: string;
+};
+
+export type ExperienceEntry = {
+  title: string;
+  place: string;
+  note: string;
+  role?: string;
+  company?: string;
+  start?: string;
+  end?: string;
+  current?: boolean;
+  location?: string;
+  logo?: string;
+  icon?: string;
+  bullets?: string[];
+};
+
+export type OpenForService = {
+  title: string;
+  description: string;
+  tags: string[];
+  icon?: string;
+  image?: string;
 };
 
 export const profile: Profile = {
@@ -32,26 +81,80 @@ export const profile: Profile = {
   introVideo: undefined,
   education: [
     {
-      title: "B.Tech, Information Technology",
-      place: "Guru Ghasidas Central University",
-      year: "Graduating 2026",
+      level: "School",
+      title: "Schooling",
+      institution: "Ravindra Bharati School, KTV",
+      place: "Ravindra Bharati School, KTV",
+      year: "2018 – 2019",
+      start: "2018",
+      end: "2019",
+      score: 9.5,
+      scoreMax: 10,
+      scoreUnit: "GPA",
+      icon: "school",
     },
     {
-      title: "Class XII",
-      place: "[TODO: school or college name]",
-      year: "[TODO: year]",
+      level: "Pre-University",
+      title: "Pre-University",
+      institution: "Ushodaya Junior College",
+      place: "Ushodaya Junior College",
+      year: "2019 – 2021",
+      start: "2019",
+      end: "2021",
+      score: 971,
+      scoreMax: 1000,
+      scoreUnit: "",
+      icon: "book",
     },
     {
-      title: "Class X",
-      place: "[TODO: school name]",
-      year: "[TODO: year]",
+      level: "Undergraduate",
+      title: "B.Tech, Information Technology (IT)",
+      institution:
+        "Guru Ghasidas Vishwavidyalaya (A Central University), Bilaspur, Chhattisgarh",
+      place:
+        "Guru Ghasidas Vishwavidyalaya (A Central University), Bilaspur, Chhattisgarh",
+      year: "2022 – 2026",
+      start: "2022",
+      end: "2026",
+      score: 7.2,
+      scoreMax: 10,
+      scoreUnit: "CGPA",
+      icon: "graduation-cap",
     },
   ],
   experience: [
     {
-      title: "Developer intern",
+      title: "Developer Intern",
       place: "Microgrid Technologies Pvt Ltd, Visakhapatnam",
       note: "Built FastAPI endpoints and React features. Reduced Supabase egress costs by 90%.",
+      role: "Developer Intern",
+      company: "Microgrid Technologies Pvt Ltd",
+      location: "Visakhapatnam",
+      icon: "code",
+      logo: "/images/logos/microgrid.png",
+      start: "",
+      end: "", // TODO: dates
+      bullets: [
+        "Engineered end-to-end user authentication using Supabase, implementing secure session management and role-based access control for the platform.",
+        "Developed 13+ REST API endpoints using FastAPI (Python) for FlexPrice functionality, enabling dynamic pricing logic consumed by the React frontend.",
+        "Shipped 3 key frontend features in ReactJS, collaborating closely with the product team to deliver responsive, production-ready UI components.",
+        "Optimized Supabase egress by implementing cache strategies, reducing egress costs and data transfer overhead by 90%.",
+      ],
+    },
+    {
+      title: "Subject Matter Expert",
+      place: "Chegg",
+      note: "Solved computer science and programming problems across 1000+ solutions.",
+      role: "Subject Matter Expert",
+      company: "Chegg",
+      icon: "book",
+      logo: "/images/logos/chegg.png",
+      start: "",
+      end: "", // TODO: dates
+      bullets: [
+        "I solved computer science and programming problems for students worldwide, with step-by-step technical explanations.",
+        "I kept high accuracy and quality ratings across 1000+ solutions.",
+      ],
     },
   ],
   skills: [
@@ -68,18 +171,68 @@ export const profile: Profile = {
     "Docker",
     "Supabase",
   ],
-  // TODO: add openFor array (each item: { label, note? }) in content/profile.ts
-  openFor: undefined,
+  openFor: [
+    {
+      title: "Custom Software Tools",
+      description:
+        "Internal tools, admin dashboards, and business utilities built around your workflows.",
+      tags: ["Internal tools", "Admin dashboards", "Business utilities"],
+      icon: "wrench",
+    },
+    {
+      title: "Employee Management Systems (EMS)",
+      description:
+        "HR, attendance, payroll-ready, and workforce management platforms with role-based access.",
+      tags: ["HR", "Attendance", "Payroll-ready", "Role-based access"],
+      icon: "users",
+    },
+    {
+      title: "Backend Systems & APIs",
+      description:
+        "Secure, scalable REST APIs with Django, FastAPI, or Flask, including auth, database design, and deployment.",
+      tags: ["Django", "FastAPI", "Flask", "Auth", "Deployment"],
+      icon: "server",
+    },
+    {
+      title: "Automation",
+      description:
+        "Workflow automation, operations automation, data pipelines, scheduled jobs, and AI-powered automation.",
+      tags: [
+        "Workflows",
+        "Operations",
+        "Data pipelines",
+        "Scheduled jobs",
+        "AI automation",
+      ],
+      icon: "workflow",
+    },
+    {
+      title: "Websites & Web Apps",
+      description:
+        "Fast, SEO-optimized websites and full-stack apps, built to rank and convert.",
+      tags: ["SEO-optimized", "Full-stack", "Built to convert"],
+      icon: "globe",
+    },
+    {
+      title: "AI/LLM Integrations",
+      description:
+        "RAG pipelines, chatbots, and LLM-powered features on top of your own data.",
+      tags: ["RAG", "Chatbots", "LLM features"],
+      icon: "bot",
+    },
+  ],
   links: {
     // TODO: real URLs and email
     email: "#",
     linkedin: "#",
     twitter: "#",
+    // TODO: paste your GitHub URL (e.g. "https://github.com/your-username")
     github: "#",
+    // TODO: paste your LeetCode URL and handle
+    leetcode: { url: "", handle: "" },
   },
   linkedinCard: {
     headline: "Web developer",
-    // TODO: add profile photo in public/images/
-    photo: undefined,
+    photo: "/images/profile-badge.jpg",
   },
 };
