@@ -8,7 +8,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${siteUrl}/` },
     { url: `${siteUrl}/about` },
     { url: `${siteUrl}/projects` },
-    { url: `${siteUrl}/contact` },
   ];
 
   const projectRoutes: MetadataRoute.Sitemap = projects.map((project) => ({

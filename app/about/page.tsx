@@ -1,5 +1,9 @@
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
+import { AboutTabs } from "@/components/AboutTabs";
+import { BadgeCard } from "@/components/BadgeCard";
 import { Chip } from "@/components/Chip";
+import { GitHubIcon, LinkedInIcon } from "@/components/icons";
 import { IntroVideo } from "@/components/IntroVideo";
 import { Timeline } from "@/components/Timeline";
 import { profile } from "@/content/profile";
@@ -9,82 +13,174 @@ export const metadata: Metadata = {
   description: `Learn more about ${profile.name}, education, experience, and technical skills.`,
 };
 
-export default function AboutPage() {
+function renderHeadline(headline?: string, emphasis?: string, fallback?: string) {
+  if (!headline) {
+    // TODO: add aboutHeadline and aboutHeadlineEmphasis in content/profile.ts
+    return fallback ?? "";
+  }
+
+  if (!emphasis) {
+    return headline;
+  }
+
+  const idx = headline.indexOf(emphasis);
+  if (idx === -1) {
+    return headline;
+  }
+
   return (
-    <div>
-      <IntroVideo video={profile.introVideo} />
+    <>
+      {headline.slice(0, idx)}
+      <em className="italic text-emphasis">{emphasis}</em>
+      {headline.slice(idx + emphasis.length)}
+    </>
+  );
+}
 
-      <div className="mx-auto max-w-[1100px] px-5 py-12 md:px-12 md:py-16">
-        <section aria-labelledby="about-me-heading">
-          <h1
-            id="about-me-heading"
-            className="text-[34px] leading-[1.1] font-bold md:text-[48px]"
-          >
-            About me
-          </h1>
+function formatLinkLabel(url: string): string {
+  return url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
+}
 
-          <div className="mt-6 rounded-[var(--radius-card)] border-2 border-ink bg-paper p-6 md:p-8">
-            <p className="max-w-[65ch] text-base text-ink">{profile.about}</p>
+export default function AboutPage() {
+  const topSkills = profile.skills.flatMap((group) => group.items).slice(0, 7);
+
+  const profileCards: {
+    key: string;
+    name: string;
+    href: string;
+    icon: ReactNode;
+  }[] = [];
+
+  if (profile.links.github && profile.links.github !== "#") {
+    profileCards.push({
+      key: "github",
+      name: "GitHub",
+      href: profile.links.github,
+      icon: <GitHubIcon className="h-4 w-4" />,
+    });
+  }
+
+  if (profile.links.linkedin && profile.links.linkedin !== "#") {
+    profileCards.push({
+      key: "linkedin",
+      name: "LinkedIn",
+      href: profile.links.linkedin,
+      icon: <LinkedInIcon className="h-4 w-4" />,
+    });
+  }
+
+  const timelineEntries = [
+    ...[...profile.education].reverse().map((item, idx, arr) => ({
+      title: item.title,
+      place: item.place,
+      year: item.year,
+      current: profile.experience.length === 0 && idx === arr.length - 1,
+    })),
+    ...profile.experience.map((item, idx, arr) => ({
+      title: item.title,
+      place: item.place,
+      year: "",
+      current: idx === arr.length - 1,
+    })),
+  ];
+
+  return (
+    <div className="bg-hero-bg">
+      <h1 className="sr-only">About</h1>
+
+      <section
+        aria-labelledby="about-heading"
+        className="mx-auto max-w-[1200px] px-6 py-20 lg:px-8 lg:py-28"
+      >
+        <div className="flex items-center gap-3">
+          <span className="inline-flex h-6 w-6 items-center justify-center rounded-md bg-hero-ink font-mono text-[11px] font-medium text-paper">
+            01
+          </span>
+          <span className="font-[family-name:var(--font-hero)] text-[13px] font-medium tracking-[0.2em] text-label-muted uppercase">
+            ABOUT
+          </span>
+        </div>
+
+        <div className="mt-10 flex flex-col gap-12 lg:grid lg:grid-cols-12 lg:items-start lg:gap-12">
+          <div className="lg:sticky lg:top-24 lg:col-span-4">
+            <BadgeCard
+              name={profile.name}
+              roles={profile.roles}
+              photo={profile.linkedinCard.photo}
+            />
           </div>
-        </section>
 
-        <section aria-labelledby="education-heading" className="mt-16">
-          <h2
-            id="education-heading"
-            className="text-[28px] leading-[1.1] font-bold md:text-[32px]"
-          >
-            Education
-          </h2>
-
-          <div className="mt-8">
-            <Timeline entries={profile.education} />
-          </div>
-        </section>
-
-        <section
-          aria-label="Experience and skills"
-          className="mt-16 grid grid-cols-1 gap-6 md:grid-cols-2"
-        >
-          <div className="rounded-[var(--radius-card)] border-2 border-ink bg-paper p-6">
-            <h2 className="text-[20px] leading-[1.2] font-semibold md:text-[22px]">
-              Experience
+          <div className="flex flex-col gap-8 lg:col-span-8">
+            <h2
+              id="about-heading"
+              className="font-[family-name:var(--font-hero)] text-[clamp(2.25rem,4.5vw,3.5rem)] leading-[1.1] font-light text-hero-ink"
+            >
+              {renderHeadline(
+                profile.aboutHeadline,
+                profile.aboutHeadlineEmphasis,
+                profile.name,
+              )}
             </h2>
-            <ul className="mt-4 flex flex-col gap-4">
-              {profile.experience.map((item) => (
-                <li key={`${item.title}-${item.place}`}>
-                  <h3 className="text-base font-semibold text-ink">
-                    {item.title}
-                  </h3>
-                  <p className="mt-1 text-sm text-muted">{item.place}</p>
-                  <p className="mt-2 max-w-[65ch] text-base text-ink">
-                    {item.note}
-                  </p>
-                </li>
-              ))}
-            </ul>
-          </div>
 
-          <div className="rounded-[var(--radius-card)] border-2 border-ink bg-paper p-6">
-            <h2 className="text-[20px] leading-[1.2] font-semibold md:text-[22px]">
-              Skills
-            </h2>
-            <dl className="mt-4 flex flex-col gap-4">
-              {profile.skills.map((group) => (
-                <div key={group.group}>
-                  <dt className="text-base font-semibold text-ink">
-                    {group.group}
-                  </dt>
-                  <dd className="mt-2 flex flex-wrap gap-2">
-                    {group.items.map((skill) => (
-                      <Chip key={skill}>{skill}</Chip>
-                    ))}
-                  </dd>
-                </div>
-              ))}
-            </dl>
+            <AboutTabs
+              about={profile.about}
+              experience={profile.experience}
+              education={profile.education}
+            />
+
+            {topSkills.length > 0 ? (
+              <ul aria-label="Key skills" className="flex flex-wrap gap-2">
+                {topSkills.map((skill) => (
+                  <li key={skill}>
+                    <Chip>{skill}</Chip>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+
+            {profileCards.length > 0 ? (
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                {profileCards.map((card) => (
+                  <a
+                    key={card.key}
+                    href={card.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`${profile.name} on ${card.name}`}
+                    className="group flex items-center justify-between gap-4 rounded-xl border border-card-line bg-paper p-4 motion-safe:transition-all motion-safe:duration-150 motion-safe:hover:-translate-y-0.5 hover:shadow-sm"
+                  >
+                    <div className="flex min-w-0 items-center gap-3">
+                      <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-hero-ink text-paper">
+                        {card.icon}
+                      </span>
+                      <div className="min-w-0">
+                        <p className="font-[family-name:var(--font-hero)] text-[14px] font-medium text-hero-ink">
+                          {card.name}
+                        </p>
+                        <p className="truncate font-mono text-[12px] text-label-muted">
+                          {formatLinkLabel(card.href)}
+                        </p>
+                      </div>
+                    </div>
+                    <span
+                      aria-hidden="true"
+                      className="shrink-0 text-label-muted transition-colors group-hover:text-hero-ink"
+                    >
+                      ↗
+                    </span>
+                  </a>
+                ))}
+              </div>
+            ) : null}
           </div>
-        </section>
-      </div>
+        </div>
+
+        <Timeline entries={timelineEntries} />
+
+        <div className="mt-16">
+          <IntroVideo video={profile.introVideo} />
+        </div>
+      </section>
     </div>
   );
 }

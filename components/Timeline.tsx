@@ -2,6 +2,7 @@ type TimelineEntry = {
   title: string;
   place: string;
   year: string;
+  current?: boolean;
 };
 
 type TimelineProps = {
@@ -9,41 +10,46 @@ type TimelineProps = {
 };
 
 export function Timeline({ entries }: TimelineProps) {
+  if (entries.length === 0) {
+    return null;
+  }
+
   return (
-    <ol className="relative flex flex-col gap-6 pl-8 md:pl-0">
+    <ol className="relative mt-16 flex flex-col gap-8 pl-7 lg:grid lg:grid-flow-col lg:auto-cols-fr lg:gap-6 lg:pl-0">
       <div
         aria-hidden="true"
-        className="absolute top-2 bottom-2 left-[9px] w-0.5 bg-ink md:left-1/2 md:-translate-x-1/2"
+        className="absolute top-2 bottom-2 left-[5px] w-px bg-timeline-line lg:top-[7px] lg:right-0 lg:bottom-auto lg:left-0 lg:h-px lg:w-full"
       />
 
       {entries.map((entry, index) => {
-        const isLeftOnDesktop = index % 2 === 0;
+        const isCurrent = entry.current ?? index === entries.length - 1;
 
         return (
           <li
             key={`${entry.title}-${index}`}
-            className="relative md:grid md:grid-cols-2 md:items-center md:gap-8"
+            className="relative lg:pt-7"
           >
-            <span
-              aria-hidden="true"
-              className="absolute top-5 -left-8 h-5 w-5 rounded-full border-2 border-ink bg-paper md:top-1/2 md:left-1/2 md:-translate-x-1/2 md:-translate-y-1/2"
-            />
+            {isCurrent ? (
+              <span
+                aria-hidden="true"
+                className="absolute top-1.5 -left-7 h-3 w-3 rounded-full bg-hero-ink ring-4 ring-hero-ink/15 lg:top-[1px] lg:left-0"
+              />
+            ) : (
+              <span
+                aria-hidden="true"
+                className="absolute top-1.5 -left-[27px] h-2.5 w-2.5 rounded-full border-[1.5px] border-timeline-dot bg-hero-bg lg:top-[2px] lg:left-0"
+              />
+            )}
 
-            <div
-              className={
-                isLeftOnDesktop
-                  ? "md:col-start-1 md:pr-4"
-                  : "md:col-start-2 md:pl-4"
-              }
-            >
-              <div className="rounded-[var(--radius-card)] border-2 border-ink bg-paper p-4">
-                <h3 className="text-base font-semibold text-ink">
-                  {entry.title}
-                </h3>
-                <p className="mt-1 text-[14px] text-muted">{entry.place}</p>
-                <p className="mt-1 text-[14px] text-muted">{entry.year}</p>
-              </div>
-            </div>
+            <p className="font-mono text-[12px] text-label-muted">
+              {entry.year}
+            </p>
+            <h3 className="mt-1.5 font-[family-name:var(--font-hero)] text-[15px] leading-snug font-medium text-hero-ink">
+              {entry.title}
+            </h3>
+            <p className="mt-1 text-[14px] leading-relaxed text-label-muted">
+              {entry.place}
+            </p>
           </li>
         );
       })}
