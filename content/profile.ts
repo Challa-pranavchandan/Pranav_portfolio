@@ -3,11 +3,17 @@ export type Profile = {
   roles: string[]; // rotating line on Home
   intro: string; // Home hero, 2 to 3 short lines
   about: string; // About box, 120 words at most
+  aboutHeadline?: string;
+  aboutHeadlineEmphasis?: string;
+  contactHeadline?: string;
+  contactHeadlineEmphasis?: string;
+  contactBlurb?: string;
   introVideo?: { src: string; poster: string };
   education: { title: string; place: string; year: string }[];
   experience: { title: string; place: string; note: string }[];
   skills: { group: string; items: string[] }[];
   featuredStack: string[];
+  openFor?: { label: string; note?: string }[];
   links: { email: string; linkedin: string; twitter?: string; github?: string };
   linkedinCard: { headline: string; photo?: string };
 };
@@ -62,6 +68,8 @@ export const profile: Profile = {
     "Docker",
     "Supabase",
   ],
+  // TODO: add openFor array (each item: { label, note? }) in content/profile.ts
+  openFor: undefined,
   links: {
     // TODO: real URLs and email
     email: "#",

@@ -16,6 +16,7 @@ export type Project = {
   stack: string[];
   problem?: string;
   role?: string;
+  meta?: string;
   outcome?: string; // one sentence, with a number only if true
   order: number; // lower shows first
 };
