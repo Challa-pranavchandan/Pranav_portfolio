@@ -358,6 +358,25 @@ export function CodeIcon({ className = "h-5 w-5" }: IconProps) {
   );
 }
 
+export function CodeSlashIcon({ className = "h-5 w-5" }: IconProps) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className={className}
+    >
+      <polyline points="16 18 22 12 16 6" />
+      <polyline points="8 6 2 12 8 18" />
+      <line x1="14" y1="4" x2="10" y2="20" />
+    </svg>
+  );
+}
+
 export function BookIcon({ className = "h-5 w-5" }: IconProps) {
   return (
     <svg

@@ -92,7 +92,10 @@ export default function RootLayout({
       lang="en"
       className={`${inter.variable} ${poppins.variable} ${barlowCondensed.variable} h-full antialiased`}
     >
-      <body className="flex min-h-full flex-col bg-paper text-ink">
+      <body
+        suppressHydrationWarning
+        className="flex min-h-full flex-col bg-paper text-ink"
+      >
         <SkipLink />
         <Suspense
           fallback={

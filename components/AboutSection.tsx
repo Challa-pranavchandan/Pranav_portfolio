@@ -2,7 +2,8 @@ import type { ReactNode } from "react";
 import { AboutTabs } from "@/components/AboutTabs";
 import { BadgeCard } from "@/components/BadgeCard";
 import { Chip } from "@/components/Chip";
-import { CodeIcon, GitHubIcon } from "@/components/icons";
+import { CodeSlashIcon, GitHubIcon } from "@/components/icons";
+import { ProfileLinkCard } from "@/components/ProfileLinkCard";
 import { Timeline, type TimelineEntry } from "@/components/Timeline";
 import type { Profile } from "@/content/profile";
 
@@ -13,14 +14,30 @@ type AboutSectionProps = {
 function isValidProfileUrl(value?: string): boolean {
   if (!value) return false;
   const trimmed = value.trim();
-  if (!trimmed) return false;
-  if (!trimmed.toLowerCase().startsWith("http")) return false;
+  if (!trimmed || !trimmed.startsWith("https://")) return false;
   if (trimmed.toLowerCase().includes("todo")) return false;
-  return true;
+  try {
+    const parsed = new URL(trimmed);
+    return Boolean(parsed.hostname);
+  } catch {
+    return false;
+  }
 }
 
-function formatLinkLabel(url: string): string {
-  return url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
+function deriveHandle(url: string, handle?: string): string {
+  const trimmedHandle = handle?.trim();
+  if (trimmedHandle) return trimmedHandle;
+
+  try {
+    const segments = new URL(url).pathname.split("/").filter(Boolean);
+    const last = segments[segments.length - 1];
+    if (last) {
+      return last.startsWith("@") ? last : `@${last}`;
+    }
+  } catch {
+    // Fallback to raw URL if parsing fails
+  }
+  return url;
 }
 
 function renderHeadline(
@@ -146,14 +163,14 @@ export function AboutSection({ profile }: AboutSectionProps) {
       key: "github",
       name: "GitHub",
       href: ghUrl,
-      handle: formatLinkLabel(ghUrl),
-      icon: <GitHubIcon className="h-4 w-4" />,
+      handle: deriveHandle(ghUrl),
+      icon: <GitHubIcon className="h-[22px] w-[22px]" />,
     });
   } else {
     skippedReasons.push(
       !ghUrl
         ? "GitHub card skipped: links.github is empty"
-        : `GitHub card skipped: links.github is "${ghUrl}" (must start with http and not contain TODO)`,
+        : `GitHub card skipped: links.github is "${ghUrl}" (must start with "https://")`,
     );
   }
 
@@ -171,14 +188,14 @@ export function AboutSection({ profile }: AboutSectionProps) {
       key: "leetcode",
       name: "LeetCode",
       href: leetcodeUrl,
-      handle: leetcodeHandle?.trim() || formatLinkLabel(leetcodeUrl),
-      icon: <CodeIcon className="h-4 w-4" />,
+      handle: deriveHandle(leetcodeUrl, leetcodeHandle),
+      icon: <CodeSlashIcon className="h-[22px] w-[22px]" />,
     });
   } else {
     skippedReasons.push(
       !leetcodeUrl
         ? "LeetCode card skipped: links.leetcode.url is empty"
-        : `LeetCode card skipped: links.leetcode.url is "${leetcodeUrl}" (must start with http and not contain TODO)`,
+        : `LeetCode card skipped: links.leetcode.url is "${leetcodeUrl}" (must start with "https://")`,
     );
   }
 
@@ -238,53 +255,31 @@ export function AboutSection({ profile }: AboutSectionProps) {
               headline={headline}
             />
 
-            {topSkills.length > 0 ? (
-              <ul aria-label="Key skills" className="flex flex-wrap gap-2">
-                {topSkills.map((skill) => (
-                  <li key={skill}>
-                    <Chip>{skill}</Chip>
-                  </li>
-                ))}
-              </ul>
-            ) : null}
+            <div>
+              {topSkills.length > 0 ? (
+                <ul aria-label="Key skills" className="flex flex-wrap gap-2">
+                  {topSkills.map((skill) => (
+                    <li key={skill}>
+                      <Chip>{skill}</Chip>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
 
-            {profileCards.length > 0 ? (
-              <div className="flex flex-col gap-4 sm:flex-row">
-                {profileCards.map((card) => (
-                  <a
-                    key={card.key}
-                    href={card.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={`${card.name} (opens in new tab)`}
-                    className="group flex flex-1 items-center justify-between gap-3 rounded-xl border border-card-line bg-paper p-4 motion-safe:transition-all motion-safe:duration-150 [@media(hover:hover)]:hover:-translate-y-0.5 [@media(hover:hover)]:hover:border-chip-border-hover [@media(hover:hover)]:hover:shadow-sm"
-                  >
-                    <div className="flex min-w-0 items-center gap-3">
-                      <span
-                        aria-hidden="true"
-                        className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-hero-ink text-paper"
-                      >
-                        {card.icon}
-                      </span>
-                      <div className="min-w-0">
-                        <p className="font-[family-name:var(--font-hero)] text-[14px] font-medium text-hero-ink">
-                          {card.name}
-                        </p>
-                        <p className="truncate font-mono text-[12px] text-label-muted">
-                          {card.handle}
-                        </p>
-                      </div>
-                    </div>
-                    <span
-                      aria-hidden="true"
-                      className="shrink-0 text-label-muted transition-colors group-hover:text-hero-ink"
-                    >
-                      ↗
-                    </span>
-                  </a>
-                ))}
-              </div>
-            ) : null}
+              {profileCards.length > 0 ? (
+                <div className="mt-6 flex flex-wrap gap-3">
+                  {profileCards.map((card) => (
+                    <ProfileLinkCard
+                      key={card.key}
+                      platform={card.name}
+                      href={card.href}
+                      handle={card.handle}
+                      icon={card.icon}
+                    />
+                  ))}
+                </div>
+              ) : null}
+            </div>
           </div>
         </div>
 

@@ -132,8 +132,8 @@ export const profile: Profile = {
       location: "Visakhapatnam",
       icon: "code",
       logo: "/images/logos/microgrid.png",
-      start: "",
-      end: "", // TODO: dates
+      start: "Jan 2026",
+      end: "Apr 2026",
       bullets: [
         "Engineered end-to-end user authentication using Supabase, implementing secure session management and role-based access control for the platform.",
         "Developed 13+ REST API endpoints using FastAPI (Python) for FlexPrice functionality, enabling dynamic pricing logic consumed by the React frontend.",
@@ -149,8 +149,8 @@ export const profile: Profile = {
       company: "Chegg",
       icon: "book",
       logo: "/images/logos/chegg.png",
-      start: "",
-      end: "", // TODO: dates
+      start: "2023",
+      end: "2024",
       bullets: [
         "I solved computer science and programming problems for students worldwide, with step-by-step technical explanations.",
         "I kept high accuracy and quality ratings across 1000+ solutions.",
@@ -178,6 +178,8 @@ export const profile: Profile = {
         "Internal tools, admin dashboards, and business utilities built around your workflows.",
       tags: ["Internal tools", "Admin dashboards", "Business utilities"],
       icon: "wrench",
+      image:
+        "https://i.pinimg.com/1200x/90/29/ae/9029aef7b95283f6a12ca55528ef8dea.jpg",
     },
     {
       title: "Employee Management Systems (EMS)",
@@ -185,6 +187,8 @@ export const profile: Profile = {
         "HR, attendance, payroll-ready, and workforce management platforms with role-based access.",
       tags: ["HR", "Attendance", "Payroll-ready", "Role-based access"],
       icon: "users",
+      image:
+        "https://i.pinimg.com/736x/35/47/48/354748471cbad482eccf036d1db1a86c.jpg",
     },
     {
       title: "Backend Systems & APIs",
@@ -192,6 +196,8 @@ export const profile: Profile = {
         "Secure, scalable REST APIs with Django, FastAPI, or Flask, including auth, database design, and deployment.",
       tags: ["Django", "FastAPI", "Flask", "Auth", "Deployment"],
       icon: "server",
+      image:
+        "https://i.pinimg.com/736x/8c/03/b3/8c03b367c138f5e504198fdf464671ba.jpg",
     },
     {
       title: "Automation",
@@ -205,6 +211,8 @@ export const profile: Profile = {
         "AI automation",
       ],
       icon: "workflow",
+      image:
+        "https://i.pinimg.com/1200x/73/07/9c/73079cb83aedc740eb8daffe2665abcc.jpg",
     },
     {
       title: "Websites & Web Apps",
@@ -212,6 +220,8 @@ export const profile: Profile = {
         "Fast, SEO-optimized websites and full-stack apps, built to rank and convert.",
       tags: ["SEO-optimized", "Full-stack", "Built to convert"],
       icon: "globe",
+      image:
+        "https://i.pinimg.com/1200x/7f/fa/70/7ffa706f44b09ba67a96c63cc2c2ad4b.jpg",
     },
     {
       title: "AI/LLM Integrations",
@@ -219,17 +229,17 @@ export const profile: Profile = {
         "RAG pipelines, chatbots, and LLM-powered features on top of your own data.",
       tags: ["RAG", "Chatbots", "LLM features"],
       icon: "bot",
+      image:
+        "https://i.pinimg.com/736x/1f/05/58/1f0558b5e9044faef7c4d5de63621c00.jpg",
     },
   ],
   links: {
-    // TODO: real URLs and email
-    email: "#",
-    linkedin: "#",
+    email: "challapranavchandan@gmail.com",
+    linkedin: "https://www.linkedin.com/in/challa007",
+    // TODO: real twitter URL
     twitter: "#",
-    // TODO: paste your GitHub URL (e.g. "https://github.com/your-username")
-    github: "#",
-    // TODO: paste your LeetCode URL and handle
-    leetcode: { url: "", handle: "" },
+    github: "https://github.com/Challa-pranavchandan",
+    leetcode: { url: "https://leetcode.com/u/drqv0yN12z/", handle: "" },
   },
   linkedinCard: {
     headline: "Web developer",
