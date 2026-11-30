@@ -29,7 +29,8 @@ const barlowCondensed = Barlow_Condensed({
   display: "swap",
 });
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+const siteUrl =
+  process.env.NEXT_PUBLIC_SITE_URL || "https://pranavchandanchalla.site";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),

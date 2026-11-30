@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 import { CopyEmailPill } from "@/components/CopyEmailPill";
-import { GitHubIcon, LinkedInIcon, TwitterIcon } from "@/components/icons";
+import { GitHubIcon, LinkedInIcon, WhatsAppIcon } from "@/components/icons";
 import type { Profile } from "@/content/profile";
 
 type ContactCtaProps = {
@@ -14,6 +14,16 @@ const DEFAULT_HEADLINE = "Let's build something.";
 const DEFAULT_EMPHASIS = "something.";
 const DEFAULT_BLURB =
   "Have a project, an internship or a role in mind? Send me a message.";
+
+function normalizeWhatsAppUrl(value: string): string {
+  const trimmed = value.trim();
+  if (!trimmed || trimmed === "#") return trimmed;
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  const digits = trimmed.replace(/\D/g, "");
+  if (!digits) return "#";
+  const international = digits.length === 10 ? `91${digits}` : digits;
+  return `https://wa.me/${international}`;
+}
 
 function isRealValue(value?: string): value is string {
   if (!value) return false;
@@ -84,8 +94,12 @@ export function ContactCta({
     links.github
       ? { label: "GitHub", url: links.github.trim(), Icon: GitHubIcon }
       : null,
-    links.twitter
-      ? { label: "Twitter", url: links.twitter.trim(), Icon: TwitterIcon }
+    links.whatsapp
+      ? {
+          label: "WhatsApp",
+          url: normalizeWhatsAppUrl(links.whatsapp),
+          Icon: WhatsAppIcon,
+        }
       : null,
   ].filter(
     (
@@ -159,7 +173,9 @@ export function ContactCta({
 
         {email ? (
           <div
-            style={{ "--contact-range": "entry 12% cover 32%" } as CSSProperties}
+            style={
+              { "--contact-range": "entry 12% cover 32%" } as CSSProperties
+            }
             className="contact-reveal mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row"
           >
             <CopyEmailPill email={email} />
@@ -181,7 +197,9 @@ export function ContactCta({
                   href={isExternal ? url : "#contact"}
                   target={isExternal ? "_blank" : undefined}
                   rel={isExternal ? "noopener noreferrer" : undefined}
-                  aria-label={isExternal ? `${label} (opens in new tab)` : label}
+                  aria-label={
+                    isExternal ? `${label} (opens in new tab)` : label
+                  }
                   className="social-circle-link relative inline-flex h-[52px] w-[52px] items-center justify-center rounded-full border border-card-line bg-paper text-hero-ink"
                 >
                   <Icon className="h-5 w-5" />

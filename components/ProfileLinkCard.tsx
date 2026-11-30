@@ -21,7 +21,7 @@ export function ProfileLinkCard({
       target="_blank"
       rel="noopener noreferrer"
       aria-label={`${platform} profile (opens in new tab)`}
-      className="group inline-flex w-full items-center gap-4 rounded-2xl border border-[var(--color-card-line)] bg-white px-4 py-3.5 shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink motion-safe:transition-all motion-safe:duration-150 sm:w-auto sm:min-w-[240px] [@media(hover:hover)]:hover:-translate-y-0.5 [@media(hover:hover)]:hover:border-[#C5CCD4] [@media(hover:hover)]:hover:shadow-[0_8px_20px_rgba(15,23,42,0.08)]"
+      className="group inline-flex w-full items-center gap-4 rounded-2xl border border-[var(--color-card-line)] bg-white p-5 shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink motion-safe:transition-all motion-safe:duration-150 sm:w-auto sm:min-w-[260px] [@media(hover:hover)]:hover:-translate-y-0.5 [@media(hover:hover)]:hover:border-[#C5CCD4] [@media(hover:hover)]:hover:shadow-[0_8px_20px_rgba(15,23,42,0.08)]"
     >
       <span
         aria-hidden="true"

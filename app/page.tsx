@@ -16,12 +16,11 @@ export const metadata: Metadata = {
 
 export default function HomePage() {
   const featuredProjects = projects.slice(0, 3);
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
-  const sameAs = [
-    profile.links.linkedin,
-    profile.links.github,
-    profile.links.twitter,
-  ].filter((url): url is string => Boolean(url && url !== "#"));
+  const siteUrl =
+    process.env.NEXT_PUBLIC_SITE_URL || "https://pranavchandanchalla.site";
+  const sameAs = [profile.links.linkedin, profile.links.github].filter(
+    (url): url is string => Boolean(url && url !== "#"),
+  );
 
   const personJsonLd = {
     "@context": "https://schema.org",

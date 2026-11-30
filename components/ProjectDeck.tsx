@@ -18,7 +18,7 @@ export function ProjectDeck({ projects }: ProjectDeckProps) {
       className="scroll-mt-[calc(var(--header-h)+16px)] bg-hero-bg py-20 lg:py-28"
     >
       <div className="mx-auto max-w-[1200px] px-6 lg:px-8">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div className="section-reveal flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <div className="flex items-center gap-3">
               <span

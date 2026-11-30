@@ -25,7 +25,7 @@ export function Button({
   ariaLabel,
 }: ButtonProps) {
   const baseClasses =
-    "inline-flex h-11 items-center justify-center gap-2 rounded-[var(--radius-button)] border-2 border-ink px-6 text-base font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60";
+    "inline-flex h-11 items-center justify-center gap-2 rounded-[var(--radius-button)] border-2 border-ink px-6 text-base font-semibold motion-safe:transition-all motion-safe:duration-150 motion-safe:active:scale-[0.98] [@media(hover:hover)]:hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-60";
 
   const variantClasses =
     variant === "filled"

@@ -25,7 +25,7 @@ export function Hero({
   hasOpenFor = false,
 }: HeroProps) {
   const resolvedAvailability =
-    availability?.trim() || "Available for projects";
+    availability?.trim() || "Open to technical and business roles";
   const resolvedLocation = location?.trim() || "";
   const badgeHref = hasOpenFor ? "#open-for" : "#contact";
 
@@ -128,10 +128,7 @@ export function Hero({
                 className="hero-badge-ring h-full w-full"
               >
                 <defs>
-                  <path
-                    id="badge-circle"
-                    d="M 56, 16 a 40,40 0 1,1 -0.01,0"
-                  />
+                  <path id="badge-circle" d="M 56, 16 a 40,40 0 1,1 -0.01,0" />
                 </defs>
                 <text
                   fill="#ffffff"

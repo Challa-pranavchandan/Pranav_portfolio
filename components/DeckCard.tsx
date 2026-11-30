@@ -1,6 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
-import { Chip } from "@/components/Chip";
+import { DeckStackChips } from "@/components/DeckStackChips";
 import { ExternalLinkIcon, GitHubIcon } from "@/components/icons";
 import { Placeholder } from "@/components/Placeholder";
 import type { Project } from "@/content/projects";
@@ -16,10 +15,10 @@ export function DeckCard({ project, index, total }: DeckCardProps) {
   const cardNumber = String(index + 1).padStart(2, "0");
   const totalNumber = String(total).padStart(2, "0");
   const metaLine = project.meta ?? project.role;
-  const visibleStack = project.stack.slice(0, 5);
-  const extraCount = project.stack.length - visibleStack.length;
   const hasLive = Boolean(project.links.live && project.links.live !== "#");
-  const hasGithub = Boolean(project.links.github && project.links.github !== "#");
+  const hasGithub = Boolean(
+    project.links.github && project.links.github !== "#",
+  );
 
   return (
     <article
@@ -61,12 +60,7 @@ export function DeckCard({ project, index, total }: DeckCardProps) {
             id={titleId}
             className={`${metaLine ? "mt-2" : "mt-4"} font-[family-name:var(--font-hero)] text-[26px] leading-[1.15] font-normal text-hero-ink md:text-[32px]`}
           >
-            <Link
-              href={`/projects/${project.slug}`}
-              className="deck-stretched-link after:absolute after:inset-0 focus-visible:outline-none"
-            >
-              {project.title}
-            </Link>
+            {project.title}
           </h3>
 
           {project.summary ? (
@@ -75,22 +69,7 @@ export function DeckCard({ project, index, total }: DeckCardProps) {
             </p>
           ) : null}
 
-          {visibleStack.length > 0 ? (
-            <ul className="mt-5 flex flex-wrap gap-2">
-              {visibleStack.map((item) => (
-                <li key={item}>
-                  <Chip className="rounded-md font-mono text-[12px]">{item}</Chip>
-                </li>
-              ))}
-              {extraCount > 0 ? (
-                <li>
-                  <Chip className="rounded-md font-mono text-[12px]">
-                    +{extraCount}
-                  </Chip>
-                </li>
-              ) : null}
-            </ul>
-          ) : null}
+          <DeckStackChips stack={project.stack} />
 
           {hasLive || hasGithub ? (
             <div className="relative z-10 mt-auto flex flex-wrap items-center gap-6 pt-6">
@@ -123,13 +102,6 @@ export function DeckCard({ project, index, total }: DeckCardProps) {
       </div>
 
       <div className="relative order-first aspect-[16/10] w-full shrink-0 overflow-hidden rounded-t-3xl bg-surface md:order-last md:m-4 md:aspect-auto md:w-[45%] md:rounded-2xl md:border md:border-card-line">
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute top-3 right-3 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-paper text-[16px] text-hero-ink shadow-sm"
-        >
-          ↗
-        </span>
-
         {project.cover ? (
           <Image
             src={project.cover}

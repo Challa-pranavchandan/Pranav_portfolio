@@ -63,21 +63,23 @@ export function TechStack({ skills, featuredStack = [] }: TechStackProps) {
       className="scroll-mt-[calc(var(--header-h)+16px)] bg-paper py-20 lg:py-28"
     >
       <div className="mx-auto max-w-[1200px] px-6 lg:px-8">
-        <div className="flex items-center gap-3">
-          <span className="inline-flex h-6 w-6 items-center justify-center rounded-md bg-hero-ink font-mono text-[11px] font-medium text-paper">
-            03
-          </span>
-          <span className="font-[family-name:var(--font-hero)] text-[13px] font-medium tracking-[0.2em] text-label-muted uppercase">
-            TECH STACK
-          </span>
-        </div>
+        <div className="section-reveal">
+          <div className="flex items-center gap-3">
+            <span className="inline-flex h-6 w-6 items-center justify-center rounded-md bg-hero-ink font-mono text-[11px] font-medium text-paper">
+              03
+            </span>
+            <span className="font-[family-name:var(--font-hero)] text-[13px] font-medium tracking-[0.2em] text-label-muted uppercase">
+              TECH STACK
+            </span>
+          </div>
 
-        <h2
-          id="tech-stack-heading"
-          className="mt-3 font-[family-name:var(--font-hero)] text-[clamp(2rem,4vw,3rem)] leading-[1.1] font-light text-hero-ink"
-        >
-          Tools I <em className="italic text-emphasis">work with.</em>
-        </h2>
+          <h2
+            id="tech-stack-heading"
+            className="mt-3 font-[family-name:var(--font-hero)] text-[clamp(2rem,4vw,3rem)] leading-[1.1] font-light text-hero-ink"
+          >
+            Tools I <em className="italic text-emphasis">work with.</em>
+          </h2>
+        </div>
 
         <TechStackFilter
           categories={categories}

@@ -54,24 +54,26 @@ export function ExperienceTimeline({ entries }: ExperienceTimelineProps) {
       className="scroll-mt-[calc(var(--header-h)+16px)] bg-paper py-20 lg:py-28"
     >
       <div className="mx-auto max-w-[1200px] px-6 lg:px-8">
-        <div className="flex items-center gap-3">
-          <span
-            aria-hidden="true"
-            className="inline-flex h-6 w-6 items-center justify-center rounded-md bg-hero-ink font-mono text-[11px] font-medium text-paper"
-          >
-            05
-          </span>
-          <span className="font-[family-name:var(--font-hero)] text-[13px] font-medium tracking-[0.2em] text-label-muted uppercase">
-            EXPERIENCE
-          </span>
-        </div>
+        <div className="section-reveal">
+          <div className="flex items-center gap-3">
+            <span
+              aria-hidden="true"
+              className="inline-flex h-6 w-6 items-center justify-center rounded-md bg-hero-ink font-mono text-[11px] font-medium text-paper"
+            >
+              05
+            </span>
+            <span className="font-[family-name:var(--font-hero)] text-[13px] font-medium tracking-[0.2em] text-label-muted uppercase">
+              EXPERIENCE
+            </span>
+          </div>
 
-        <h2
-          id="experience-heading"
-          className="mt-3 font-[family-name:var(--font-hero)] text-[clamp(2.25rem,5vw,3.5rem)] leading-[1.1] font-light text-hero-ink"
-        >
-          Where I&apos;ve <em className="italic text-emphasis">worked.</em>
-        </h2>
+          <h2
+            id="experience-heading"
+            className="mt-3 font-[family-name:var(--font-hero)] text-[clamp(2.25rem,5vw,3.5rem)] leading-[1.1] font-light text-hero-ink"
+          >
+            Where I&apos;ve <em className="italic text-emphasis">worked.</em>
+          </h2>
+        </div>
 
         <TimelineProgress>
           <ol className="flex flex-col gap-6">

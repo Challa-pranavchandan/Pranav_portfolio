@@ -4,6 +4,7 @@ type ChipProps = {
   children: ReactNode;
   pressed?: boolean;
   onClick?: () => void;
+  size?: "sm" | "md";
   className?: string;
 };
 
@@ -11,10 +12,14 @@ export function Chip({
   children,
   pressed,
   onClick,
+  size = "sm",
   className = "",
 }: ChipProps) {
-  const baseClasses =
-    "inline-flex items-center rounded-full px-3 py-1 text-[13px] font-medium";
+  const sizeClasses =
+    size === "md"
+      ? "border border-card-line px-5 py-2.5 text-base"
+      : "px-3 py-1 text-[13px]";
+  const baseClasses = `inline-flex items-center rounded-full font-medium ${sizeClasses}`;
 
   if (onClick !== undefined || pressed !== undefined) {
     const stateClasses = pressed

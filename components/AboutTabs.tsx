@@ -14,6 +14,10 @@ type AboutTabsProps = {
   experience: ExperienceEntry[];
   education: EducationEntry[];
   headline?: ReactNode;
+  experienceHeadlines?: Record<number, ReactNode>;
+  backgroundHeadline?: ReactNode;
+  backgroundSummary?: string;
+  footer?: ReactNode;
 };
 
 type TabDef = {
@@ -57,6 +61,10 @@ export function AboutTabs({
   experience,
   education,
   headline,
+  experienceHeadlines,
+  backgroundHeadline,
+  backgroundSummary,
+  footer,
 }: AboutTabsProps) {
   const tabs: TabDef[] = [];
 
@@ -70,6 +78,7 @@ export function AboutTabs({
   }
 
   experience.forEach((entry, idx) => {
+    if (entry.hideInAbout) return;
     const company = entry.company || entry.place;
     const bullets =
       entry.bullets && entry.bullets.length > 0
@@ -77,7 +86,7 @@ export function AboutTabs({
         : entry.note
           ? [entry.note]
           : [];
-    if (company && bullets.length > 0) {
+    if (company && (entry.aboutSummary || bullets.length > 0)) {
       tabs.push({
         key: `exp-${idx}`,
         label: `At ${getShortCompanyName(company)}`,
@@ -88,7 +97,7 @@ export function AboutTabs({
     }
   });
 
-  if (education.length > 0) {
+  if ((backgroundSummary && backgroundSummary.trim().length > 0) || education.length > 0) {
     tabs.push({
       key: "background",
       label: "Background",
@@ -126,12 +135,22 @@ export function AboutTabs({
     }
   };
 
+  const activeTab = tabs.find((tab) => tab.key === activeKey);
+  const activeHeadline =
+    activeTab?.kind === "experience" &&
+    activeTab.expIndex !== undefined &&
+    experienceHeadlines?.[activeTab.expIndex]
+      ? experienceHeadlines[activeTab.expIndex]
+      : activeTab?.kind === "background" && backgroundHeadline
+        ? backgroundHeadline
+        : headline;
+
   return (
-    <div>
+    <div className="flex flex-col gap-6 md:gap-10 lg:gap-12">
       <div
         role="tablist"
         aria-label="About sections"
-        className="flex flex-wrap gap-2"
+        className="mb-2 flex flex-wrap gap-3"
       >
         {tabs.map((tab, index) => {
           const isSelected = activeKey === tab.key;
@@ -149,7 +168,7 @@ export function AboutTabs({
               tabIndex={isSelected ? 0 : -1}
               onClick={() => setActiveKey(tab.key)}
               onKeyDown={(e) => handleKeyDown(e, index)}
-              className={`inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-full border px-4 py-2 font-[family-name:var(--font-hero)] text-[13px] font-medium transition-colors duration-150 ${
+              className={`inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-full border px-5 py-2.5 font-[family-name:var(--font-hero)] text-base font-medium transition-colors duration-150 ${
                 isSelected
                   ? "border-hero-ink bg-hero-ink text-paper"
                   : "border-card-line bg-paper text-nav-ink hover:border-hero-ink"
@@ -162,9 +181,10 @@ export function AboutTabs({
         })}
       </div>
 
-      {headline ? <div className="mt-8">{headline}</div> : null}
+      <div className="flex flex-col gap-6 md:min-h-[420px] md:gap-8 lg:min-h-[480px] lg:gap-10">
+        {activeHeadline ? <div>{activeHeadline}</div> : null}
 
-      <div className="mt-6 grid grid-cols-1 grid-rows-1">
+        <div>
         {tabs.map((tab) => {
           const isSelected = activeKey === tab.key;
           const expEntry =
@@ -194,15 +214,11 @@ export function AboutTabs({
               role="tabpanel"
               aria-labelledby={`about-tab-${tab.key}`}
               aria-hidden={!isSelected}
-              inert={!isSelected || undefined}
-              className={`col-start-1 row-start-1 motion-safe:transition-opacity motion-safe:duration-150 ${
-                isSelected
-                  ? "visible opacity-100"
-                  : "invisible pointer-events-none opacity-0"
-              }`}
+              hidden={!isSelected}
+              className={isSelected ? "tab-panel-in block" : "hidden"}
             >
               {tab.kind === "short" && about ? (
-                <p className="max-w-[60ch] text-[17px] leading-[1.8] text-card-muted">
+                <p className="max-w-2xl text-lg lg:text-xl leading-[1.75] text-card-muted">
                   {about}
                 </p>
               ) : null}
@@ -225,22 +241,33 @@ export function AboutTabs({
                     ) : null}
                   </div>
 
-                  <ul className="mt-4 space-y-2.5 text-[16px] leading-[1.7] text-card-muted">
-                    {expBullets.map((bullet, bIdx) => (
-                      <li key={bIdx} className="flex items-start gap-3">
-                        <span
-                          aria-hidden="true"
-                          className="mt-[10px] h-1.5 w-1.5 shrink-0 rounded-full bg-emphasis"
-                        />
-                        <span>{bullet}</span>
-                      </li>
-                    ))}
-                  </ul>
+                  {expEntry.aboutSummary ? (
+                    <p className="mt-4 max-w-2xl text-lg lg:text-xl leading-[1.75] text-card-muted">
+                      {expEntry.aboutSummary}
+                    </p>
+                  ) : (
+                    <ul className="mt-4 space-y-2.5 text-[16px] leading-[1.7] text-card-muted">
+                      {expBullets.map((bullet, bIdx) => (
+                        <li key={bIdx} className="flex items-start gap-3">
+                          <span
+                            aria-hidden="true"
+                            className="mt-[10px] h-1.5 w-1.5 shrink-0 rounded-full bg-emphasis"
+                          />
+                          <span>{bullet}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                 </div>
               ) : null}
 
               {tab.kind === "background" ? (
-                <ul className="flex max-w-[60ch] flex-col gap-4">
+                backgroundSummary ? (
+                  <p className="max-w-2xl text-lg lg:text-xl leading-[1.75] text-card-muted">
+                    {backgroundSummary}
+                  </p>
+                ) : (
+                  <ul className="flex max-w-[60ch] flex-col gap-4">
                   {education.map((item) => {
                     const years =
                       item.start && item.end
@@ -271,11 +298,15 @@ export function AboutTabs({
                       </li>
                     );
                   })}
-                </ul>
+                  </ul>
+                )
               ) : null}
             </div>
           );
         })}
+        </div>
+
+        {footer}
       </div>
     </div>
   );

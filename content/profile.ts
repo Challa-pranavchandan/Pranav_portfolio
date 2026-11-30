@@ -5,6 +5,9 @@ export type Profile = {
   about: string; // About box, 120 words at most
   aboutHeadline?: string;
   aboutHeadlineEmphasis?: string;
+  backgroundHeadline?: string;
+  backgroundHeadlineEmphasis?: string;
+  backgroundSummary?: string;
   contactHeadline?: string;
   contactHeadlineEmphasis?: string;
   contactBlurb?: string;
@@ -22,8 +25,8 @@ export type Profile = {
   links: {
     email: string;
     linkedin: string;
-    twitter?: string;
     github?: string;
+    whatsapp?: string;
     leetcode?: string | { url: string; handle?: string };
   };
   linkedinCard: { headline: string; photo?: string };
@@ -57,6 +60,10 @@ export type ExperienceEntry = {
   logo?: string;
   icon?: string;
   bullets?: string[];
+  aboutHeadline?: string;
+  aboutHeadlineEmphasis?: string;
+  aboutSummary?: string;
+  hideInAbout?: boolean;
 };
 
 export type OpenForService = {
@@ -69,14 +76,20 @@ export type OpenForService = {
 
 export const profile: Profile = {
   name: "Pranav",
+  availability: "Open to technical and business roles",
   // TODO: confirm the roles for the rotating line
   roles: ["Web developer", "Full-stack developer"],
   // TODO: write real intro
   intro:
     "Final-year B.Tech Information Technology student building full-stack web applications and AI-powered tools.",
-  // TODO: write About me, 120 words at most
   about:
-    "TODO: Write a short About me summary (120 words at most) covering background, what I build, and the roles I am looking for.",
+    "Full-stack developer who builds products end to end, from schema and APIs to UI and deployment. IT Graduate, open to SDE-1 and full-stack roles.",
+  aboutHeadline: "Building products that work, and get used",
+  aboutHeadlineEmphasis: "get used",
+  backgroundHeadline: "Full-stack, AI and data",
+  backgroundHeadlineEmphasis: "AI and data",
+  backgroundSummary:
+    "My work spans backend engineering (Node.js, Express, FastAPI), frontend (React), databases (PostgreSQL, MongoDB, Supabase), AI integration (RAG-based document Q&A), and containerized deployments with Docker. I like owning a product end to end, from schema design to deployment.",
   // TODO: add intro video and poster in public/videos/ and public/images/
   introVideo: undefined,
   education: [
@@ -134,6 +147,10 @@ export const profile: Profile = {
       logo: "/images/logos/microgrid.png",
       start: "Jan 2026",
       end: "Apr 2026",
+      aboutHeadline: "Treating cost as an engineering problem",
+      aboutHeadlineEmphasis: "engineering problem",
+      aboutSummary:
+        "At Microgrid Technologies, I worked as a developer intern building across the stack. I built FastAPI endpoints and React features for the product, and I cut Supabase cached egress by 90%, treating cost as an engineering problem and not only a feature problem.",
       bullets: [
         "Engineered end-to-end user authentication using Supabase, implementing secure session management and role-based access control for the platform.",
         "Developed 13+ REST API endpoints using FastAPI (Python) for FlexPrice functionality, enabling dynamic pricing logic consumed by the React frontend.",
@@ -151,6 +168,7 @@ export const profile: Profile = {
       logo: "/images/logos/chegg.png",
       start: "2023",
       end: "2024",
+      hideInAbout: true,
       bullets: [
         "I solved computer science and programming problems for students worldwide, with step-by-step technical explanations.",
         "I kept high accuracy and quality ratings across 1000+ solutions.",
@@ -158,10 +176,41 @@ export const profile: Profile = {
     },
   ],
   skills: [
-    { group: "Frontend", items: ["React"] },
-    { group: "Backend", items: ["Node.js", "Express.js", "FastAPI"] },
-    { group: "Data", items: ["PostgreSQL", "MongoDB", "Supabase"] },
-    { group: "Tools", items: ["Docker", "Python"] },
+    {
+      group: "Frontend",
+      items: [
+        "React",
+        "Next.js",
+        "TypeScript",
+        "JavaScript",
+        "Tailwind CSS",
+        "Vite",
+        "HTML",
+        "CSS",
+      ],
+    },
+    {
+      group: "Backend",
+      items: ["Node.js", "Express.js", "FastAPI", "Python", "Medusa v2", "JWT"],
+    },
+    {
+      group: "Database",
+      items: ["PostgreSQL", "MongoDB", "Supabase", "Redis"],
+    },
+    {
+      group: "Deployment",
+      items: [
+        "Docker",
+        "Vercel",
+        "GitHub Actions",
+        "Turborepo",
+        "Cloudflare R2",
+      ],
+    },
+    {
+      group: "AI",
+      items: ["RAG", "Tesseract.js", "LLM Integrations"],
+    },
   ],
   featuredStack: [
     "React",
@@ -236,9 +285,8 @@ export const profile: Profile = {
   links: {
     email: "challapranavchandan@gmail.com",
     linkedin: "https://www.linkedin.com/in/challa007",
-    // TODO: real twitter URL
-    twitter: "#",
     github: "https://github.com/Challa-pranavchandan",
+    whatsapp: "https://wa.me/919346261687",
     leetcode: { url: "https://leetcode.com/u/drqv0yN12z/", handle: "" },
   },
   linkedinCard: {

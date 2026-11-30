@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { MenuIcon, SearchIcon } from "@/components/icons";
+import { ExternalLinkIcon, MenuIcon, SearchIcon } from "@/components/icons";
 import { MobileMenu } from "@/components/MobileMenu";
 import type { SearchResultItem } from "@/components/SearchDialog";
 
@@ -225,7 +225,7 @@ export function Nav({ name, primaryRole, sections, projects }: NavProps) {
                   }}
                   href={item.href}
                   aria-current={isActive ? "location" : undefined}
-                  className={`relative z-10 inline-flex flex-col items-center justify-center rounded-xl px-3 py-2 font-[family-name:var(--font-hero)] text-[13px] transition-colors duration-150 min-[1100px]:px-4 min-[1100px]:text-[14px] ${
+                  className={`relative z-10 inline-flex flex-col items-center justify-center rounded-xl px-2.5 py-2 font-[family-name:var(--font-hero)] text-[13px] transition-colors duration-150 min-[1100px]:px-4 min-[1100px]:text-[14px] ${
                     isActive
                       ? `font-medium text-nav-ink-hover ${pillRect.width === 0 ? "bg-hero-pill" : ""}`
                       : "font-normal text-nav-ink hover:bg-[#EEF1F5] hover:text-nav-ink-hover"
@@ -255,9 +255,20 @@ export function Nav({ name, primaryRole, sections, projects }: NavProps) {
             <SearchIcon className="h-4 w-4" />
           </button>
 
+          <a
+            href="/resume.pdf"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Resume (opens in new tab)"
+            className="group inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-card-line bg-paper px-3 py-2 font-[family-name:var(--font-hero)] text-[13px] font-medium whitespace-nowrap text-hero-ink transition-colors duration-150 hover:border-chip-border-hover hover:bg-hero-bg hover:text-nav-ink-hover min-[1100px]:px-4 min-[1100px]:py-2.5 min-[1100px]:text-[14px]"
+          >
+            <span>Resume</span>
+            <ExternalLinkIcon className="h-3.5 w-3.5 text-label-muted transition-colors duration-150 group-hover:text-nav-ink-hover" />
+          </a>
+
           <Link
             href="/#contact"
-            className="group inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-hero-ink px-3.5 py-2 font-[family-name:var(--font-hero)] text-[13px] font-medium whitespace-nowrap text-paper transition-colors duration-150 hover:bg-nav-ink-hover sm:px-5 sm:py-2.5 sm:text-[14px]"
+            className="group inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-hero-ink px-3.5 py-2 font-[family-name:var(--font-hero)] text-[13px] font-medium whitespace-nowrap text-paper transition-colors duration-150 hover:bg-nav-ink-hover min-[1100px]:px-5 min-[1100px]:py-2.5 min-[1100px]:text-[14px]"
           >
             <span>Let&apos;s talk</span>
             <span

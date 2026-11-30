@@ -67,7 +67,7 @@ export function OpenFor({ services, headline, intro }: OpenForProps) {
   const resolvedIntro = intro?.trim() || DEFAULT_INTRO;
 
   const header = (
-    <div>
+    <div className="section-reveal">
       <div className="flex items-center gap-3">
         <span
           aria-hidden="true"

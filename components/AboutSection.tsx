@@ -1,5 +1,6 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { AboutTabs } from "@/components/AboutTabs";
+import { AboutTagsReveal } from "@/components/AboutTagsReveal";
 import { BadgeCard } from "@/components/BadgeCard";
 import { Chip } from "@/components/Chip";
 import { CodeSlashIcon, GitHubIcon } from "@/components/icons";
@@ -129,9 +130,7 @@ function buildTimelineEntries(profile: Profile): TimelineEntry[] {
 
   // Never more than 5 columns: earliest + 4 most recent
   const capped =
-    combined.length > 5
-      ? [combined[0], ...combined.slice(-4)]
-      : combined;
+    combined.length > 5 ? [combined[0], ...combined.slice(-4)] : combined;
 
   const hasExplicitCurrent = capped.some((item) => item.current);
 
@@ -145,7 +144,14 @@ function buildTimelineEntries(profile: Profile): TimelineEntry[] {
 
 export function AboutSection({ profile }: AboutSectionProps) {
   const firstName = profile.name.trim().split(/\s+/)[0] || profile.name.trim();
-  const topSkills = profile.skills.flatMap((group) => group.items).slice(0, 7);
+  const topSkills = Array.from(
+    new Set([
+      ...profile.skills.flatMap((group) => group.items).slice(0, 7),
+      "MERN",
+      "FastAPI",
+      "Maintenance",
+    ]),
+  );
 
   const profileCards: {
     key: string;
@@ -176,8 +182,10 @@ export function AboutSection({ profile }: AboutSectionProps) {
 
   const leetcodeRaw = profile.links.leetcode;
   const leetcodeUrl =
-    (typeof leetcodeRaw === "string" ? leetcodeRaw : leetcodeRaw?.url)?.trim() ||
-    "";
+    (typeof leetcodeRaw === "string"
+      ? leetcodeRaw
+      : leetcodeRaw?.url
+    )?.trim() || "";
   const leetcodeHandle =
     typeof leetcodeRaw === "object" && leetcodeRaw !== null
       ? leetcodeRaw.handle
@@ -205,27 +213,45 @@ export function AboutSection({ profile }: AboutSectionProps) {
 
   const timelineEntries = buildTimelineEntries(profile);
 
-  const headline = (
+  const makeHeadlineNode = (text?: string, emphasis?: string) => (
     <h2
       id="about-section-heading"
-      className="font-[family-name:var(--font-hero)] text-[clamp(2.25rem,4.5vw,3.5rem)] leading-[1.1] font-light text-hero-ink"
+      className="mt-2 max-w-3xl text-balance font-[family-name:var(--font-hero)] text-4xl sm:text-5xl lg:text-6xl font-medium leading-[1.08] tracking-tight text-hero-ink"
     >
-      {renderHeadline(
-        firstName,
-        profile.aboutHeadline,
-        profile.aboutHeadlineEmphasis,
-      )}
+      {renderHeadline(firstName, text, emphasis)}
     </h2>
   );
+
+  const headline = makeHeadlineNode(
+    profile.aboutHeadline,
+    profile.aboutHeadlineEmphasis,
+  );
+
+  const experienceHeadlines: Record<number, ReactNode> = {};
+  profile.experience.forEach((entry, idx) => {
+    if (entry.aboutHeadline) {
+      experienceHeadlines[idx] = makeHeadlineNode(
+        entry.aboutHeadline,
+        entry.aboutHeadlineEmphasis,
+      );
+    }
+  });
+
+  const backgroundHeadline = profile.backgroundHeadline
+    ? makeHeadlineNode(
+        profile.backgroundHeadline,
+        profile.backgroundHeadlineEmphasis,
+      )
+    : undefined;
 
   return (
     <section
       id="about"
       aria-labelledby="about-section-heading"
-      className="scroll-mt-[calc(var(--header-h)+16px)] bg-paper py-20 lg:py-28"
+      className="scroll-mt-[calc(var(--header-h)+16px)] bg-paper py-16 lg:py-24"
     >
       <div className="mx-auto max-w-[1200px] px-6 lg:px-8">
-        <div className="flex items-center gap-3">
+        <div className="section-reveal flex items-center gap-3">
           <span
             aria-hidden="true"
             className="inline-flex h-6 w-6 items-center justify-center rounded-md bg-hero-ink font-mono text-[11px] font-medium text-paper"
@@ -237,7 +263,7 @@ export function AboutSection({ profile }: AboutSectionProps) {
           </span>
         </div>
 
-        <div className="mt-10 flex flex-col gap-12 lg:grid lg:grid-cols-12 lg:items-start lg:gap-16">
+        <div className="section-reveal mt-8 flex flex-col gap-6 md:gap-12 lg:grid lg:grid-cols-12 lg:items-center lg:gap-16">
           <div className="lg:sticky lg:top-[calc(var(--header-h)+24px)] lg:col-span-5">
             <BadgeCard
               name={profile.name}
@@ -247,39 +273,65 @@ export function AboutSection({ profile }: AboutSectionProps) {
             />
           </div>
 
-          <div className="flex flex-col gap-8 lg:col-span-7">
+          <div className="relative isolate lg:col-span-7">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 -z-10 rounded-3xl opacity-[0.07] [background-image:radial-gradient(circle_at_center,var(--color-emphasis),transparent_70%)]"
+            />
             <AboutTabs
               about={profile.about}
               experience={profile.experience}
               education={profile.education}
               headline={headline}
+              experienceHeadlines={experienceHeadlines}
+              backgroundHeadline={backgroundHeadline}
+              backgroundSummary={profile.backgroundSummary}
+              footer={
+                <>
+                  {topSkills.length > 0 ? (
+                    <AboutTagsReveal>
+                      <ul
+                        aria-label="Key skills"
+                        className="flex flex-wrap gap-3 pt-2"
+                      >
+                        {topSkills.map((skill, index) => (
+                          <li
+                            key={skill}
+                            style={
+                              {
+                                "--tag-delay": `${Math.min(index * 50, 450)}ms`,
+                                "--tag-wave-delay": `${900 + index * 90}ms`,
+                              } as CSSProperties
+                            }
+                            className="about-tag-item"
+                          >
+                            <span className="about-tag-wave inline-block">
+                              <Chip size="md" className="about-tag-chip">
+                                {skill}
+                              </Chip>
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                    </AboutTagsReveal>
+                  ) : null}
+
+                  {profileCards.length > 0 ? (
+                    <div className="flex flex-wrap gap-4">
+                      {profileCards.map((card) => (
+                        <ProfileLinkCard
+                          key={card.key}
+                          platform={card.name}
+                          href={card.href}
+                          handle={card.handle}
+                          icon={card.icon}
+                        />
+                      ))}
+                    </div>
+                  ) : null}
+                </>
+              }
             />
-
-            <div>
-              {topSkills.length > 0 ? (
-                <ul aria-label="Key skills" className="flex flex-wrap gap-2">
-                  {topSkills.map((skill) => (
-                    <li key={skill}>
-                      <Chip>{skill}</Chip>
-                    </li>
-                  ))}
-                </ul>
-              ) : null}
-
-              {profileCards.length > 0 ? (
-                <div className="mt-6 flex flex-wrap gap-3">
-                  {profileCards.map((card) => (
-                    <ProfileLinkCard
-                      key={card.key}
-                      platform={card.name}
-                      href={card.href}
-                      handle={card.handle}
-                      icon={card.icon}
-                    />
-                  ))}
-                </div>
-              ) : null}
-            </div>
           </div>
         </div>
 

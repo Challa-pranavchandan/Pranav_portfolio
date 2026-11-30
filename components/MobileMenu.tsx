@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { type RefObject, useEffect, useRef } from "react";
-import { CloseIcon } from "@/components/icons";
+import { CloseIcon, ExternalLinkIcon } from "@/components/icons";
 
 export type MobileNavItem = {
   id: string;
@@ -141,7 +141,18 @@ export function MobileMenu({
           })}
         </ul>
 
-        <div className="pt-8">
+        <div className="flex flex-col gap-3 pt-8">
+          <a
+            href="/resume.pdf"
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={onClose}
+            aria-label="Resume (opens in new tab)"
+            className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-card-line bg-paper px-5 py-3 font-[family-name:var(--font-hero)] text-[16px] font-medium text-hero-ink transition-colors duration-150 hover:border-chip-border-hover hover:bg-hero-bg"
+          >
+            <span>Resume</span>
+            <ExternalLinkIcon className="h-4 w-4 text-label-muted" />
+          </a>
           <Link
             href="/#contact"
             onClick={onClose}
